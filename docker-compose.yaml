@@ -33,6 +33,7 @@ services:
       AIRFLOW__SCHEDULER__CATCHUP_BY_DEFAULT: "false"
       AIRFLOW__LOGGING__BASE_LOG_FOLDER: /opt/airflow/logs
       AIRFLOW__LOGGING__LOGGING_LEVEL: INFO
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - ./airflow/logs:/opt/airflow/logs

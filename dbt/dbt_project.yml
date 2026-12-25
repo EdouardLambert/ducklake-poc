@@ -1,0 +1,6 @@
+name: ducklake-poc
+
+profile: dev
+
+clean-targets:
+  - "target"

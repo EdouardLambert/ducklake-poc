@@ -1,0 +1,8 @@
+.env
+.vscode/
+__pycache__/
+
+airflow/logs/
+
+dbt/logs/
+dbt/.user.yml

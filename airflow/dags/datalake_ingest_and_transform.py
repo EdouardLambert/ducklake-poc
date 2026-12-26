@@ -1,8 +1,7 @@
 import datetime
 
 from airflow.sdk import dag
-from tasks.bronze_duckdb import bronze_ingestion as bronze_ingestion_duckdb
-from tasks.bronze_psycopg import bronze_ingestion as bronze_ingestion_psycopg
+from tasks.bronze import bronze_ingestion_duckdb, bronze_ingestion_psycopg
 from tasks.gold import gold_transform
 from tasks.silver import silver_cleaning
 

@@ -1,4 +1,5 @@
 import logging
+import pathlib
 
 import duckdb
 from airflow.sdk import task
@@ -7,7 +8,7 @@ from airflow.sdk.bases.hook import BaseHook
 logger = logging.getLogger(__name__)
 
 
-@task
+@task(task_display_name="bronze_duckdb")
 def bronze_ingestion():
     pg_uri = BaseHook.get_connection("postgres_source").get_uri()
 
@@ -24,35 +25,29 @@ def bronze_ingestion():
                 WHERE
                     table_catalog = 'pg_src'
                     AND table_schema = 'public'
+                    AND table_type = 'BASE TABLE'
                 ORDER BY table_name;
                 """
             ).fetchall()
         ]
-        logger.info(f"Tables trouvées : {table_names}")
+        logger.info(f"Tables found: {table_names}")
+
+        # Create bronze directory
+        bronze_dir = pathlib.Path("/opt/airflow/data/bronze")
+        bronze_dir.mkdir(parents=True, exist_ok=True)
 
         for table_name in table_names:
-            logger.info(f"=== [{table_name}] ===")
-
-            # RETRIEVE TABLE SCHEMA
-            schema_info = [
-                conn.execute(
-                    """
-                    SELECT column_name, data_type, is_nullable
-                    FROM information_schema.columns
-                    WHERE
-                        table_catalog = 'pg_src'
-                        AND table_schema = 'public'
-                        AND table_name = ?
-                    ORDER BY ordinal_position;
-                    """,
-                    [table_name],
-                ).fetchall()
-            ]
-            logger.info(f"Schéma : {schema_info}")
-
-            # RETRIEVE TABLE ROWS
+            # INGEST TABLE ROWS
             safe_table = table_name.replace('"', '""')
-            rows = conn.execute(
-                f'SELECT * FROM pg_src.public."{safe_table}"'
-            ).fetchall()
-            logger.info(f"{len(rows)} lignes exraites.")
+            conn.execute(
+                f'''
+                COPY (
+                    SELECT *
+                    FROM pg_src.public."{safe_table}"
+                ) TO '{bronze_dir}/{table_name}.parquet'
+                (FORMAT PARQUET, COMPRESSION ZSTD)
+                '''
+            )
+
+            (row_count,) = conn.fetchone()
+            logger.info(f"{table_name} : {row_count} lines extracted.")

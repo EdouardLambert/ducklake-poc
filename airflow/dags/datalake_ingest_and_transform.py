@@ -6,7 +6,14 @@ from tasks.gold import gold_transform
 from tasks.silver import silver_cleaning
 
 
-@dag(start_date=datetime.datetime(2026, 1, 1), schedule="@daily")
+@dag(
+    dag_id="datalake_ingest_and_transform",
+    start_date=datetime.datetime(2026, 1, 1),
+    schedule="@daily",
+    max_active_runs=1,
+    max_active_tasks=3,
+    tags=["datalake"],
+)
 def datalake_ingest_and_transform():
 
     duckdb_bronze = bronze_ingestion_duckdb()

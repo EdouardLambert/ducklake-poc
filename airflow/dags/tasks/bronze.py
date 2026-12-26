@@ -13,7 +13,8 @@ logger = logging.getLogger(__name__)
 
 
 @task(task_display_name="bronze_duckdb")
-def bronze_ingestion_duckdb():
+def bronze_ingestion_duckdb(ts_nodash: str):
+    logger.info(f"Delta identifier: {ts_nodash}")
     pg_uri = BaseHook.get_connection("postgres_source").get_uri()
 
     with duckdb.connect() as conn:
@@ -43,17 +44,26 @@ def bronze_ingestion_duckdb():
         for table_name in table_names:
             # INGEST TABLE ROWS
             safe_table = table_name.replace('"', '""')
+            output_path = f"{bronze_dir}/{safe_table}.parquet"
+
             conn.execute(
-                f'''
+                f"""
                 COPY (
                     SELECT *
                     FROM pg_src.public."{safe_table}"
-                ) TO '{bronze_dir}/{safe_table}.parquet'
+                ) TO '{output_path}'
                 (FORMAT PARQUET, COMPRESSION ZSTD)
-                '''
+                """
             )
 
-            (row_count,) = conn.fetchone()
+            res = conn.execute(
+                f"""
+                SELECT COALESCE(SUM(num_rows), 0)
+                FROM parquet_file_metadata('{output_path}')
+                """
+            ).fetchone()
+
+            row_count = res[0] if res is not None else 0
             logger.info(f"{table_name} : {row_count} lines extracted.")
 
 

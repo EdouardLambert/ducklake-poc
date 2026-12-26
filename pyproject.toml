@@ -3,6 +3,11 @@ name = "ducklake"
 version = "0.1.0"
 requires-python = ">=3.15"
 dependencies = [
+    "duckdb>=2.0.1",
+]
+
+[dependency-groups]
+dev = [
     "apache-airflow>=3.4.1",
     "apache-airflow-providers-postgres>=7.1.2",
 ]

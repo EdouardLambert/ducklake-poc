@@ -1,7 +1,7 @@
 import datetime
 
 from airflow.sdk import dag
-from tasks.bronze import bronze_ingestion_duckdb, bronze_ingestion_psycopg
+from tasks.bronze import bronze_ingestion
 from tasks.gold import gold_transform
 from tasks.silver import silver_cleaning
 
@@ -16,12 +16,11 @@ from tasks.silver import silver_cleaning
 )
 def datalake_ingest_and_transform():
 
-    duckdb_bronze = bronze_ingestion_duckdb()
-    psycopg_bronze = bronze_ingestion_psycopg()
+    bronze = bronze_ingestion()
     silver = silver_cleaning()
     gold = gold_transform()
 
-    [duckdb_bronze, psycopg_bronze] >> silver >> gold
+    bronze >> silver >> gold
 
 
 datalake_ingest_and_transform()

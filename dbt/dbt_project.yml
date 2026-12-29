@@ -7,3 +7,10 @@ clean-targets:
 
 vars:
   ingestion_timestamp: '*'
+
+models:
+  ducklake-poc:
+    silver:
+      +materialized: incremental
+    gold:
+      +materialized: table

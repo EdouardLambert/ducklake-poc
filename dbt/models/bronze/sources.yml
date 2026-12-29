@@ -1,0 +1,17 @@
+sources:
+  - name: bronze
+    config:
+      meta:
+        external_location: "{{ env_var('DATA_PATH', '../data') }}/bronze/{name}/{name}_{{ var('ingestion_timestamp')}}.parquet"
+    tables:
+      - name: categories
+      - name: customer_addresses
+      - name: customers
+      - name: order_items
+      - name: orders
+      - name: payments
+      - name: product_reviews
+      - name: products
+      - name: shipments
+      - name: suppliers
+      - name: warehouses

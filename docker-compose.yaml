@@ -20,6 +20,7 @@ services:
   airflow:
     build: .
     container_name: airflow
+    user: "${AIRFLOW_UID}:0"
     depends_on:
       postgres:
         condition: service_healthy
@@ -29,10 +30,14 @@ services:
       AIRFLOW__CORE__LOAD_EXAMPLES: "false"
       AIRFLOW__CORE__DEFAULT_TIMEZONE: Europe/Paris
       AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      DATA_PATH: /opt/data
+      DBT_PATH: /opt/dbt
+      DBT_PROFILES_DIR: /opt/dbt
     volumes:
       - ./airflow/dags:/opt/airflow/dags
       - airflow_logs:/opt/airflow/logs
-      - ./data:/opt/airflow/data
+      - ./data:/opt/data
+      - ./dbt:/opt/dbt
     ports:
       - "8080:8080"
     command: standalone

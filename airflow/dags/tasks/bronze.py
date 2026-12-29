@@ -1,5 +1,6 @@
 import json
 import logging
+import os
 import pathlib
 
 import duckdb
@@ -24,7 +25,7 @@ def get_max_updated_at(watermark_path: pathlib.Path) -> str | None:
 
 
 @task(task_display_name="bronze")
-def bronze_ingestion(ts_nodash: str | None = None) -> str:
+def bronze_ingestion(ts_nodash: str | None = None):
     logger.info(f"Delta identifier: {ts_nodash}")
     pg_uri = BaseHook.get_connection("postgres_source").get_uri()
 
@@ -49,7 +50,7 @@ def bronze_ingestion(ts_nodash: str | None = None) -> str:
         logger.info(f"Tables found: {table_names}")
 
         # Create bronze directory
-        bronze_dir = pathlib.Path("/opt/airflow/data/bronze")
+        bronze_dir = pathlib.Path(f"{os.getenv('DATA_PATH')}/bronze")
         bronze_dir.mkdir(parents=True, exist_ok=True)
 
         for table_name in table_names:
@@ -114,13 +115,11 @@ def bronze_ingestion(ts_nodash: str | None = None) -> str:
                     default=str,
                 )
 
-    return ts_nodash
-
 
 @task
 def create_bronze_catalog():
     # Create bronze directory
-    bronze_dir = pathlib.Path("/opt/airflow/data/bronze")
+    bronze_dir = pathlib.Path(f"{os.getenv('DATA_PATH')}/bronze")
     bronze_dir.mkdir(parents=True, exist_ok=True)
 
     bronze_cat = bronze_dir / "bronze_catalog.duckdb"

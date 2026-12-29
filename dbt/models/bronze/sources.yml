@@ -2,7 +2,7 @@ sources:
   - name: bronze
     config:
       meta:
-        external_location: "{{ env_var('DATA_DIR', '../data') }}/bronze/{name}/{name}_{{ var('ingestion_timestamp')}}.parquet"
+        external_location: "{{ env_var('DATA_PATH', '../data') }}/bronze/{name}/{name}_{{ var('ingestion_timestamp')}}.parquet"
     tables:
       - name: categories
       - name: customer_addresses

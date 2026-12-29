@@ -1,7 +1,7 @@
 {{
     config(
-        materialized='product_id',
-        unique_key='category_id'
+        materialized='incremental',
+        unique_key='product_id'
     )
 }}
 
@@ -15,4 +15,10 @@ SELECT
     CAST(is_active AS BOOLEAN) AS is_active,
     CAST(created_at AS TIMESTAMPTZ) AS created_at,
     CAST(updated_at AS TIMESTAMPTZ) AS updated_at
+
 FROM {{ source('bronze', 'products') }}
+
+{% if is_incremental() %}
+    WHERE
+        updated_at >= (SELECT max(target.updated_at) FROM {{ this }} AS target)
+{% endif %}

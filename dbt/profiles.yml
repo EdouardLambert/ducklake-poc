@@ -3,5 +3,5 @@ dev:
   outputs:
     dev:
       type: duckdb
-      path: "{{ env_var('DATA_DIR', '../data') }}/silver.duckdb"
+      path: "{{ env_var('DATA_PATH', '../data') }}/silver.duckdb"
       threads: 4

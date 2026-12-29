@@ -15,4 +15,10 @@ SELECT
     CAST(is_default AS BOOLEAN) AS is_default,
     CAST(created_at AS TIMESTAMPTZ) AS created_at,
     CAST(updated_at AS TIMESTAMPTZ) AS updated_at
+
 FROM {{ source('bronze', 'customer_addresses') }}
+
+{% if is_incremental() %}
+    WHERE
+        updated_at >= (SELECT max(target.updated_at) FROM {{ this }} AS target)
+{% endif %}

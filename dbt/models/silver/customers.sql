@@ -8,10 +8,16 @@
 SELECT
     CAST(customer_id AS INTEGER) AS customer_id,
     TRIM(full_name) AS full_name,
-    LOWER(TRIM(email)) AS email,
+    lower(TRIM(email)) AS email,
     TRIM(city) AS city,
     TRIM(country) AS country,
-    LOWER(TRIM(loyalty_tier)) AS loyalty_tier,
+    lower(TRIM(loyalty_tier)) AS loyalty_tier,
     CAST(created_at AS TIMESTAMPTZ) AS created_at,
     CAST(updated_at AS TIMESTAMPTZ) AS updated_at
+
 FROM {{ source('bronze', 'customers') }}
+
+{% if is_incremental() %}
+    WHERE
+        updated_at >= (SELECT max(target.updated_at) FROM {{ this }} AS target)
+{% endif %}

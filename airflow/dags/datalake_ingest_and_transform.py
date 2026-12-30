@@ -4,6 +4,7 @@ from airflow.sdk import Param, dag
 from tasks.bronze import bronze_ingestion
 from tasks.gold import gold_transform
 from tasks.silver import silver_cleaning
+from tasks.update_watermark import commit_watermark
 
 
 @dag(
@@ -26,9 +27,10 @@ def datalake_ingest_and_transform():
 
     bronze = bronze_ingestion()
     silver = silver_cleaning()
+    update_watermark = commit_watermark(bronze)
     gold = gold_transform()
 
-    bronze >> silver >> gold
+    bronze >> silver >> [update_watermark, gold]
 
 
 datalake_ingest_and_transform()

@@ -4,7 +4,7 @@ import os
 import pathlib
 
 import duckdb
-from airflow.sdk import task
+from airflow.sdk import get_current_context, task
 from airflow.sdk.bases.hook import BaseHook
 
 logger = logging.getLogger(__name__)
@@ -25,9 +25,13 @@ def get_max_updated_at(watermark_path: pathlib.Path) -> str | None:
 
 
 @task(task_display_name="bronze")
-def bronze_ingestion(ts_nodash: str | None = None):
+def bronze_ingestion() -> dict[str, str]:
+    context = get_current_context()
+    ts_nodash = context["ts_nodash"]
+
     logger.info(f"Delta identifier: {ts_nodash}")
     pg_uri = BaseHook.get_connection("postgres_source").get_uri()
+    pending_watermarks: dict[str, str] = {}
 
     with duckdb.connect() as conn:
         conn.execute(f"ATTACH '{pg_uri}' AS pg_src (TYPE POSTGRES, READ_ONLY);")
@@ -71,7 +75,7 @@ def bronze_ingestion(ts_nodash: str | None = None):
                 COPY (
                     SELECT *
                     FROM pg_src.public."{safe_table}"
-                    {f"WHERE updated_at > '{max_updated_at}'" if max_updated_at else ""}
+                    {f"WHERE updated_at >= '{max_updated_at}'" if max_updated_at else ""}
                 ) TO '{output_path}'
                 (FORMAT PARQUET, COMPRESSION ZSTD);
                 """
@@ -103,17 +107,9 @@ def bronze_ingestion(ts_nodash: str | None = None):
 
             if new_max_updated_at is None:
                 continue
+            pending_watermarks[table_name] = str(new_max_updated_at)
 
-            with open(watermark_path, "w", encoding="utf-8") as watermark:
-                json.dump(
-                    {
-                        "table": table_name,
-                        "max_updated_at": new_max_updated_at,
-                    },
-                    watermark,
-                    indent=4,
-                    default=str,
-                )
+    return pending_watermarks
 
 
 @task

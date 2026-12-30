@@ -1,5 +1,6 @@
 # DuckLake POC
 A proof-of-concept project to test [**DuckLake**](https://github.com/duckdb/ducklake) within a *Medallion architecture*, orchestrated by [Apache Airflow](https://github.com/apache/airflow) and transformed with [dbt](https://github.com/dbt-labs/dbt) and [DuckDB](https://github.com/duckdb/duckdb).
+It also includes an [Apache Superset](https://github.com/apache/superset) setup to register the lakehouse as a read-only database connection.
 
 ## Tech Stack
 - **Storage & Compute:** DuckDB + DuckLake
@@ -7,6 +8,7 @@ A proof-of-concept project to test [**DuckLake**](https://github.com/duckdb/duck
 - **Orchestration:** Apache Airflow (Docker Compose)
 - **Source DB:** PostgreSQL
 - **Metadata**: DuckLake metadata file (metadata.ducklake)
+- **BI**: Apache Superset (read-only database connection)
 
 
 ## Architecture
@@ -81,6 +83,9 @@ This setup lets you register each DuckLake catalog as its own read-only Superset
 │   └── profiles.yml
 ├── postgres/
 │   └── init.sql
+├── superset/
+│   ├── Dockerfile
+│   └── superset_config.py
 ├── .env
 ├── Dockerfile
 ├── docker-compose.yaml

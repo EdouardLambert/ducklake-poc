@@ -5,6 +5,9 @@ profile: dev
 clean-targets:
   - "target"
 
+flags:
+  use_catalogs_v2: true
+
 vars:
   ingestion_timestamp: '*'
 
@@ -16,3 +19,4 @@ models:
     gold:
       +schema: gold
       +materialized: table
+    +catalog_name: datalake

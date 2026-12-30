@@ -1,9 +1,4 @@
-{{
-    config(
-        materialized='incremental',
-        unique_key='shipment_id'
-    )
-}}
+{{ config(unique_key='shipment_id') }}
 
 SELECT
     CAST(shipment_id AS INTEGER) AS shipment_id,

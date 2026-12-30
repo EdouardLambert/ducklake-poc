@@ -1,6 +1,6 @@
 import datetime
 
-from airflow.sdk import dag
+from airflow.sdk import Param, dag
 from tasks.bronze import bronze_ingestion
 from tasks.gold import gold_transform
 from tasks.silver import silver_cleaning
@@ -13,6 +13,14 @@ from tasks.silver import silver_cleaning
     max_active_runs=1,
     max_active_tasks=3,
     tags=["datalake"],
+    params={
+        "full_refresh": Param(
+            False,
+            type="boolean",
+            title="Full Refresh",
+            description="Full refresh incremental tables.",
+        )
+    },
 )
 def datalake_ingest_and_transform():
 

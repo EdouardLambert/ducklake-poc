@@ -1,5 +1,5 @@
 # DuckLake POC
-A proof-of-concept project to test **DuckLake** within a **Medallion architecture**, orchestrated by **Apache Airflow** and transformed with **dbt** and **DuckDB**.
+A proof-of-concept project to test [**DuckLake**](https://github.com/duckdb/ducklake) within a *Medallion architecture*, orchestrated by [Apache Airflow](https://github.com/apache/airflow) and transformed with [dbt](https://github.com/dbt-labs/dbt) and [DuckDB](https://github.com/duckdb/duckdb).
 
 ## Tech Stack
 - **Storage & Compute:** DuckDB + DuckLake

@@ -8,10 +8,15 @@ A proof-of-concept project to test [**DuckLake**](https://github.com/duckdb/duck
 - **Source DB:** PostgreSQL
 - **Metadata**: DuckLake metadata file (metadata.ducklake)
 
+
 ## Architecture
 - **Bronze:** Raw data ingestion stored as-is in a bronze/ folder.
 - **Silver:** Cleaned, deduplicated, and standardized models managed via dbt stored in DuckLake.
 - **Gold:** Business-level aggregations and analytics-ready tables stored in DuckLake.
+
+
+## Configuration
+Create a `.env` file at the project root from `.env.example`, then fill in its values.
 
 
 ## Inspecting DuckLake in DBeaver
@@ -41,6 +46,20 @@ USE datalake;
 ### 3. Connect & Explore
 Save the settings, connect, and press `F5` to refresh. Both **`metadata`** (internal `ducklake_*` tables) and **`datalake`** (`main_silver`, `main_gold` schemas) appear side by side.
 > After a new Airflow/dbt run, right-click the connection and choose **Invalidate/Reconnect** to reload the latest snapshots.
+
+
+## Connecting DuckLake in Apache Superset
+
+This setup lets you register each DuckLake catalog as its own read-only Superset connection. The included `superset_config.py` automatically enforces `read_only` (via `DB_CONNECTION_MUTATOR`), loads the `ducklake` extension, and attaches the `datalake` catalog for any DuckDB URI ending in `.ducklake`—no extra **Engine Parameters** are required in the UI.
+
+1. In Superset, go to **Settings → Database Connections → + Database** and select **DuckDB**.
+2. Enter the **SQLAlchemy URI** for an absolute path inside the container:
+   ```uri
+   duckdb:////<metadata.ducklake_path>
+   ```
+3. Click **Test Connection**, then **Connect**.
+4. Open **SQL → SQL Lab** and select the database. Both the metadata catalog and `datalake` (`main_silver`, `main_gold` schemas) will be accessible.
+
 
 ## Project Structure
 ```text

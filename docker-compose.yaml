@@ -21,6 +21,8 @@ services:
     build: .
     container_name: airflow
     user: "${AIRFLOW_UID}:0"
+    ports:
+      - "8080:8080"
     depends_on:
       postgres:
         condition: service_healthy
@@ -38,10 +40,38 @@ services:
       - airflow_logs:/opt/airflow/logs
       - ./data:/opt/data
       - ./dbt:/opt/dbt
-    ports:
-      - "8080:8080"
     command: standalone
+  
+  superset:
+    build:
+      context: ./superset
+      dockerfile: Dockerfile
+    container_name: superset
+    user: "${AIRFLOW_UID:-1000}:0"
+    ports:
+      - "8088:8088"
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      SUPERSET_SECRET_KEY: "${SUPERSET_SECRET_KEY}"
+      SUPERSET_HOME: "/app/superset_home"
+      HOME: "/app/superset_home"
+      SUPERSET_CONFIG_PATH: "/app/superset_config.py"
+    volumes:
+      - ./data:/opt/data:ro
+      - superset_home:/app/superset_home
+      - ./superset/superset_config.py:/app/superset_config.py:ro
+    command:
+      - sh
+      - -c
+      - |
+        superset db upgrade &&
+        (superset fab create-admin --username admin --firstname Admin --lastname Admin --email admin@local.test --password admin || true) &&
+        superset init &&
+        superset run -h 0.0.0.0 -p 8088
 
 volumes:
   postgres_data:
   airflow_logs:
+  superset_home:

@@ -11,6 +11,8 @@ vars:
 models:
   ducklake-poc:
     silver:
+      +schema: silver
       +materialized: incremental
     gold:
+      +schema: gold
       +materialized: table

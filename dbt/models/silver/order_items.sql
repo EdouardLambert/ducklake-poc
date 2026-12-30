@@ -12,7 +12,7 @@ SELECT
 
 FROM {{ source('bronze', 'order_items') }}
 
-{% if is_incremental() %}
+{% if is_incremental() and var('ingestion_timestamp', '*') != '*' %}
     WHERE
         updated_at >= (SELECT max(target.updated_at) FROM {{ this }} AS target)
 {% endif %}

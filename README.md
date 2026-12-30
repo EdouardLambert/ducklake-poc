@@ -16,10 +16,26 @@ A proof-of-concept project to test **DuckLake** within a **Medallion architectur
 ```text
 ├── airflow/
 │   └── dags/
+│       ├── tasks/
+│       │   ├── bronze.py
+│       │   ├── gold.py
+│       │   └── silver.py
+│       ├── bronze_duckdb_catalog.py
+│       ├── datalake_ingest_and_transform.py
+│       └── simulate_source_activity.py
 ├── dbt/
 │   ├── models/
-│   └── target/
-|── src/
-├── docker-compose.yaml     # Local Airflow & PostgreSQL setup
+│   │   ├── bronze/
+│   │   ├── silver/
+│   │   └── gold/
+│   ├── dbt_project.yml
+│   └── profiles.yml
+├── postgres/
+│   └── init.sql
+├── .env
+├── Dockerfile
+├── docker-compose.yaml
+├── pyproject.toml
+├── uv.lock
 └── README.md
 ```

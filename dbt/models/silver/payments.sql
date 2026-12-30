@@ -16,3 +16,5 @@ FROM {{ source('bronze', 'payments') }}
     WHERE
         updated_at >= (SELECT max(target.updated_at) FROM {{ this }} AS target)
 {% endif %}
+
+{{ deduplicate_if_full_load() }}

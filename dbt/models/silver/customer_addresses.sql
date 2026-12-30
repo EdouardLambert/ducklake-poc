@@ -1,9 +1,4 @@
-{{
-    config(
-        materialized='incremental',
-        unique_key='address_id'
-    )
-}}
+{{ config(unique_key='address_id') }}
 
 SELECT
     CAST(address_id AS INTEGER) AS address_id,

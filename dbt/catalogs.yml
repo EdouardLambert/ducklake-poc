@@ -1,0 +1,9 @@
+catalogs:
+  - name: datalake
+    type: ducklake
+    table_format: default
+    config:
+      duckdb:
+        metadata_path: "{{ env_var('DATA_PATH', '../data') }}/metadata.ducklake"
+        data_path: "{{ env_var('DATA_PATH', '../data')}}"
+        override_data_path: true

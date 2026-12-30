@@ -1,9 +1,4 @@
-{{
-    config(
-        materialized='incremental',
-        unique_key='review_id'
-    )
-}}
+{{ config(unique_key='review_id') }}
 
 SELECT
     CAST(review_id AS INTEGER) AS review_id,

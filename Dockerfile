@@ -10,5 +10,9 @@ RUN uv export --frozen --no-dev --no-emit-project --no-hashes --project /tmp -o 
     && pip install --no-cache-dir --prefer-binary -r /tmp/requirements.txt \
     && rm -f /tmp/pyproject.toml /tmp/uv.lock /tmp/requirements.txt
 
-# Pre-install the DuckDB postgres extension into /home/airflow/.duckdb
-RUN python -c "import duckdb; duckdb.sql('INSTALL postgres')"
+# Pre-install the DuckDB postgres and ducklake extension into /home/airflow/.duckdb
+RUN python -c "import duckdb; duckdb.sql('INSTALL postgres; INSTALL ducklake;')"
+
+USER root
+RUN mkdir -p /home/airflow/.duckdb && chgrp -R 0 /home/airflow/.duckdb && chmod -R g+rwX /home/airflow/.duckdb
+USER airflow

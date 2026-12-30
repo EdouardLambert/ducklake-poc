@@ -5,12 +5,42 @@ A proof-of-concept project to test **DuckLake** within a **Medallion architectur
 - **Storage & Compute:** DuckDB + DuckLake
 - **Transformation:** dbt (`dbt-duckdb`)
 - **Orchestration:** Apache Airflow (Docker Compose)
-- **Metadata DB:** PostgreSQL
+- **Source DB:** PostgreSQL
+- **Metadata**: DuckLake metadata file (metadata.ducklake)
 
 ## Architecture
-- **Bronze:** Raw data ingestion stored as-is in DuckLake.
-- **Silver:** Cleaned, deduplicated, and standardized models managed via dbt.
-- **Gold:** Business-level aggregations and analytics-ready tables.
+- **Bronze:** Raw data ingestion stored as-is in a bronze/ folder.
+- **Silver:** Cleaned, deduplicated, and standardized models managed via dbt stored in DuckLake.
+- **Gold:** Business-level aggregations and analytics-ready tables stored in DuckLake.
+
+
+## Inspecting DuckLake in DBeaver
+This setup exposes both the catalog metadata (`metadata`) and the Lakehouse tables (`datalake`) inside a single read-only DBeaver connection.
+
+### Initialize the DuckLake Extension (One-Time Setup)
+Before configuring the connection, initialize the DuckLake extension by running these statements once in a DBeaver SQL editor:
+```sql
+INSTALL ducklake;
+LOAD ducklake;
+```
+If `INSTALL ducklake` fails, update `duckdb_jdbc` under **Edit Connection → Driver Settings → Libraries**.
+
+### 1. Create the Connection
+1. Go to **Database → New Database Connection → DuckDB**.
+2. Set **Path** to the `metadata.ducklake` file.
+3. Open **Driver properties** and set `duckdb.read_only` to `true` (prevents locking Airflow/dbt).
+
+### 2. Configure Bootstrap Queries
+Go to **Connection settings → Initialization → Bootstrap Queries → Configure**, then add these statements:
+```sql
+ATTACH 'ducklake:<metadata.ducklake_path>' AS datalake (DATA_PATH '<data_dir_path>', OVERRIDE_DATA_PATH, READ_ONLY);
+USE datalake;
+```
+> `OVERRIDE_DATA_PATH` lets DBeaver locate Parquet files using the `<data_dir_path>` instead of the `/opt/data` path recorded by Docker.
+
+### 3. Connect & Explore
+Save the settings, connect, and press `F5` to refresh. Both **`metadata`** (internal `ducklake_*` tables) and **`datalake`** (`main_silver`, `main_gold` schemas) appear side by side.
+> After a new Airflow/dbt run, right-click the connection and choose **Invalidate/Reconnect** to reload the latest snapshots.
 
 ## Project Structure
 ```text
